@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>YASSAN‑style Bistro | Fresh Burgery & Tacos</title>
+  <meta name="description" content="Moderní bistro: fresh burgery, domácí limonády, craft pivo. Rezervace a kompletní menu." />
+
+  <!-- Fonts (avoid layout shift: display=swap) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" referrerpolicy="no-referrer" />
+
+  <style>
+    :root {
+      --primary: #2d5016;
+      --primary-2: #6b8e23;
+      --cream: #faf6f0;
+      --dark: #1a1a1a;
+      --gold: #d4af37;
+      --white: #fff;
+      --gray: #666;
+      --light: #f5f5f5;
+      --shadow-1: 0 10px 30px rgba(0, 0, 0, .08);
+      --shadow-2: 0 20px 50px rgba(0, 0, 0, .15);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; color: var(--dark); background: var(--cream); line-height: 1.6; }
+    h1,h2,h3,h4 { font-family: "Bebas Neue", sans-serif; font-weight: 400; letter-spacing: 1px; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+
+    /* NAV */
+    nav { position: fixed; inset: 0 0 auto; z-index: 1000; padding: 16px 0; transition: background .25s, box-shadow .25s; }
+    nav.scrolled { background: rgba(250,246,240,.95); box-shadow: 0 2px 12px rgba(0,0,0,.06); backdrop-filter: saturate(120%) blur(6px); }
+    .nav-row { display: flex; align-items: center; justify-content: space-between; }
+    .brand { display: inline-flex; align-items: center; gap: 12px; color: var(--primary); text-decoration: none; }
+    .brand img { height: 64px; width: auto; object-fit: contain; }
+    .hamburger { width: 32px; height: 24px; border: 0; background: transparent; cursor: pointer; display: grid; gap: 6px; }
+    .hamburger span { display: block; height: 3px; background: var(--primary); border-radius: 2px; transition: transform .25s, opacity .25s; }
+    .hamburger.active span:nth-child(1){ transform: translateY(9px) rotate(45deg); }
+    .hamburger.active span:nth-child(2){ opacity: 0; }
+    .hamburger.active span:nth-child(3){ transform: translateY(-9px) rotate(-45deg); }
+
+    /* Mobile Menu */
+    .mobile-menu { position: fixed; inset: 0; background: var(--cream); display: grid; place-items: center; opacity: 0; visibility: hidden; transition: .25s; z-index: 999; }
+    .mobile-menu.active { opacity: 1; visibility: visible; }
+    .mobile-menu ul { list-style: none; text-align: center; }
+    .mobile-menu a { display: inline-block; padding: 14px 0; font-family: "Bebas Neue", sans-serif; font-size: 2rem; letter-spacing: 2px; color: var(--primary); text-decoration: none; }
+    .mobile-menu a:hover { color: var(--primary-2); }
+
+    /* HERO */
+    .hero { min-height: 100vh; position: relative; display: grid; place-items: center; text-align: center; color: var(--white); overflow: hidden; }
+    .hero video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+    .hero .overlay { position: absolute; inset: 0; background: linear-gradient(135deg, rgba(45,80,22,.82), rgba(26,26,26,.82)); z-index: -1; }
+    .hero h1 { font-size: clamp(2.8rem, 8vw, 5.5rem); text-shadow: 2px 2px 10px rgba(0,0,0,.35); }
+    .hero p { margin-top: 14px; opacity: .95; }
+    .hero .actions { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
+    .btn { display: inline-flex; align-items: center; gap: 10px; padding: 14px 28px; border-radius: 999px; font-weight: 600; text-decoration: none; border: 2px solid transparent; cursor: pointer; }
+    .btn.primary { background: var(--gold); color: var(--dark); box-shadow: 0 10px 30px rgba(212,175,55,.25); }
+    .btn.primary:hover { transform: translateY(-1px); box-shadow: 0 16px 40px rgba(212,175,55,.35); }
+    .btn.ghost { background: transparent; color: var(--white); border-color: var(--white); }
+    .btn.ghost:hover { background: var(--white); color: var(--dark); }
+
+    /* Sections */
+    section { padding: 90px 0; }
+    .section-head { text-align: center; margin-bottom: 48px; }
+    .section-head h2 { font-size: clamp(2.2rem, 5vw, 3.2rem); color: var(--primary); }
+    .section-head p { color: var(--gray); }
+
+    /* About */
+    .about-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 48px; align-items: center; }
+    .card { background: var(--white); border-radius: 18px; padding: 28px; box-shadow: var(--shadow-1); }
+    .feature { display: flex; gap: 16px; align-items: flex-start; background: var(--light); border-radius: 14px; padding: 18px; }
+    .feature i{ width: 40px; height: 40px; display:grid; place-items:center; border-radius: 50%; background: var(--primary-2); color: var(--white); }
+
+    /* Bestsellers */
+    .grid-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px,1fr)); gap: 24px; }
+    .card.product { overflow: hidden; padding: 0; box-shadow: var(--shadow-1); }
+    .product .img { height: 200px; background-size: cover; background-position: center; }
+    .product .content { padding: 22px; }
+    .price { font-weight: 700; color: var(--gold); }
+
+    /* Menu */
+    .tabs { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-bottom: 32px; }
+    .tab { padding: 10px 20px; border-radius: 999px; border: 2px solid var(--primary); color: var(--primary); background: transparent; font-weight: 600; cursor: pointer; }
+    .tab.active, .tab:hover{ background: var(--primary); color: var(--white); }
+    .menu-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 20px; }
+    .menu-item { background: var(--light); border-left: 4px solid var(--primary-2); border-radius: 14px; padding: 18px; transition: transform .15s, box-shadow .15s; }
+    .menu-item:hover{ transform: translateX(4px); box-shadow: var(--shadow-1); }
+    .menu-head{ display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:8px; }
+    .menu-head h3{ font-size:1.3rem; color:var(--primary); }
+    .badge{ display:inline-flex; gap:6px; align-items:center; padding:4px 10px; font-size:.8rem; border-radius:999px; background:var(--primary-2); color:#fff; }
+
+    /* Gallery */
+    .gallery-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(240px,1fr)); gap: 16px; }
+    .gallery-item { height: 220px; border-radius: 14px; overflow: hidden; background-size: cover; background-position: center; transition: transform .2s, box-shadow .2s; }
+    .gallery-item:hover{ transform: scale(1.03); box-shadow: var(--shadow-2); }
+
+    /* Contact */
+    .info-row{ display:grid; grid-template-columns: repeat(auto-fit, minmax(260px,1fr)); gap: 16px; margin-bottom: 24px; }
+    .info{ display:flex; gap:14px; align-items:center; background: var(--light); border-radius:14px; padding:18px; }
+    .info i{ color: var(--primary-2); font-size: 1.3rem; }
+    .map-box{ position:relative; height: 420px; border-radius: 18px; overflow: hidden; box-shadow: var(--shadow-2); }
+    .hours{ position:absolute; right: 18px; top: 18px; width: 280px; background: rgba(255,255,255,.98); border-radius: 14px; padding: 16px; box-shadow: var(--shadow-2); }
+    .hours h3{ color: var(--primary); display:flex; align-items:center; gap:10px; }
+    .hours .row{ display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid rgba(0,0,0,.06); }
+    .hours .row:last-child{ border-bottom: 0; }
+
+    /* Footer */
+    footer{ background: var(--primary); color: var(--white); padding: 36px 0; text-align:center; }
+    .foot-flex{ display:flex; align-items:center; justify-content:space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 10px; }
+    .foot-links{ display:flex; gap: 18px; list-style:none; }
+    .foot-links a{ color: var(--white); text-decoration:none; opacity:.9; }
+    .foot-links a:hover{ opacity: 1; }
+    .social a{ width: 40px; height: 40px; display:grid; place-items:center; border-radius:50%; background: rgba(255,255,255,.1); color:var(--white); text-decoration:none; }
+    .social a:hover{ background: var(--gold); color: var(--dark); }
+
+    /* Utilities */
+    .fade { opacity: 0; transform: translateY(18px); transition: .6s; }
+    .fade.show { opacity: 1; transform: translateY(0); }
+
+    /* Responsive */
+    @media (max-width: 900px){
+      .about-grid { grid-template-columns: 1fr; }
+      .menu-grid { grid-template-columns: 1fr; }
+      .hours { position:static; width:auto; margin: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- NAV -->
+  <nav id="nav">
+    <div class="container nav-row">
+      <a class="brand" href="#hero" aria-label="Domů">
+        <img src="https://imagedelivery.net/2OhTeUm5dT07PSQroFepFw/50a9fa3b-630d-4b4c-f68c-1bbcbc11a400/public" alt="Logo bistro" width="160" height="64" />
+      </a>
+      <button class="hamburger" id="burger" aria-label="Otevřít menu" aria-expanded="false" aria-controls="mobileMenu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MOBILE MENU -->
+  <div id="mobileMenu" class="mobile-menu" role="dialog" aria-modal="true" aria-label="Hlavní menu">
+    <ul>
+      <li><a href="#about">O nás</a></li>
+      <li><a href="#menu">Menu</a></li>
+      <li><a href="#gallery">Galerie</a></li>
+      <li><a href="#contact">Kontakt</a></li>
+    </ul>
+  </div>
+
+  <!-- HERO -->
+  <header class="hero" id="hero">
+    <video autoplay muted loop playsinline poster="https://images.unsplash.com/photo-1481833761820-0509d3217039?w=1600&q=60" preload="metadata">
+      <source src="https://videos.pexels.com/video-files/7039149/7039149-uhd_2560_1440_25fps.mp4" type="video/mp4" />
+    </video>
+    <div class="overlay" aria-hidden="true"></div>
+    <div class="container">
+      <h1>BISTRO • LITOMĚŘICE</h1>
+      <p class="sub" id="heroSub">Fresh burgery • Domácí limonády • Craft pivo</p>
+      <div class="actions">
+        <a class="btn primary" href="#menu"><i class="fa-solid fa-book-open"></i> Objevte menu</a>
+        <a class="btn ghost" href="tel:+420702121822"><i class="fa-solid fa-phone"></i> Rezervovat stůl</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="container about-grid">
+      <article class="card fade">
+        <h2>Fresh každý den od roku 2021</h2>
+        <p>Vaříme s láskou k čerstvým surovinám. Burgery z lokálního masa, zelenina od regionálních farmářů, fresh džusy lisované na objednávku. Žádné polotovary.</p>
+        <p>Grilujeme na otevřeném ohni a všechny omáčky si děláme sami. Kvalitní suroviny + poctivá příprava = poctivá chuť.</p>
+        <p class="signature" style="font-style:italic;color:var(--primary-2);">– Tým Bistro</p>
+        <a class="btn primary" href="#menu" style="margin-top:10px"><i class="fa-solid fa-utensils"></i> Prohlédnout menu</a>
+      </article>
+      <div class="grid-cards fade">
+        <div class="feature"><i class="fa-solid fa-leaf"></i><div><h3>Lokální suroviny</h3><p>Maso od českých farmářů, zelenina z Litoměřicka.</p></div></div>
+        <div class="feature"><i class="fa-solid fa-fire"></i><div><h3>Otevřený oheň</h3><p>Skutečný gril pro autentickou chuť.</p></div></div>
+        <div class="feature"><i class="fa-solid fa-blender"></i><div><h3>Fresh nápoje</h3><p>Džusy lisované na objednávku, domácí limonády.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BESTSELLERS -->
+  <section id="specials" aria-labelledby="spec-head">
+    <div class="container">
+      <div class="section-head"><h2 id="spec-head">Naše speciality</h2><p>Tři nejoblíbenější položky</p></div>
+      <div class="grid-cards">
+        <article class="card product fade" aria-label="YASSAN Classic">
+          <div class="img" style="background-image:url('https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=900&q=60');"></div>
+          <div class="content">
+            <h3>YASSAN Classic</h3>
+            <p>180g hovězí, cheddar, karamelizovaná cibulka, domácí mayo, hranolky</p>
+            <div class="price">245 Kč</div>
+          </div>
+        </article>
+        <article class="card product fade" aria-label="Pulled Pork Tacos">
+          <div class="img" style="background-image:url('https://images.unsplash.com/photo-1565299585323-38d6b0865b47?w=900&q=60');"></div>
+          <div class="content">
+            <h3>Pulled Pork Tacos</h3>
+            <p>3ks, trhané vepřové, koriandr, limeta, salsa verde</p>
+            <div class="price">195 Kč</div>
+          </div>
+        </article>
+        <article class="card product fade" aria-label="Green Power Fresh">
+          <div class="img" style="background-image:url('https://images.unsplash.com/photo-1622597467836-f3285f2131b8?w=900&q=60');"></div>
+          <div class="content">
+            <h3>Green Power Fresh</h3>
+            <p>Špenát, jablko, mango, zázvor, citron</p>
+            <div class="price">89 Kč</div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- MENU -->
+  <section id="menu" aria-labelledby="menu-head">
+    <div class="container">
+      <div class="section-head"><h2 id="menu-head">Kompletní menu</h2><p>Vše připravujeme čerstvě</p></div>
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="burgers" role="tab" aria-selected="true">🍔 Burgery</button>
+        <button class="tab" data-tab="tacos" role="tab">🌮 Tacos</button>
+        <button class="tab" data-tab="fresh" role="tab">🥗 Fresh</button>
+        <button class="tab" data-tab="drinks" role="tab">🥤 Nápoje</button>
+      </div>
+
+      <!-- Burgers -->
+      <div class="menu-panel" id="tab-burgers" role="tabpanel">
+        <div class="menu-grid">
+          <div class="menu-item"><div class="menu-head"><h3>YASSAN Classic</h3><div class="price">245 Kč</div></div><p>180g hovězí, cheddar, karamelizovaná cibulka, domácí mayo, salát, rajče, okurka, hranolky</p></div>
+          <div class="menu-item"><div class="menu-head"><h3>BBQ Bacon Beast</h3><div class="price">275 Kč</div></div><p>200g hovězí, uzený bacon, BBQ omáčka, jalapeños, cheddar, coleslaw, hranolky</p><span class="badge"><i class="fa-solid fa-fire"></i> Pálivé</span></div>
+          <div class="menu-item"><div class="menu-head"><h3>Truffle Deluxe</h3><div class="price">295 Kč</div></div><p>180g hovězí, lanýžová mayo, rukola, sušená rajčata, parmazán, cibulka, hranolky</p></div>
+          <div class="menu-item"><div class="menu-head"><h3>Veggie Wonder</h3><div class="price">225 Kč</div></div><p>Halloumi, portobello, avokádo, pesto, rukola, sušená rajčata, hranolky</p><span class="badge"><i class="fa-solid fa-leaf"></i> Vegetariánské</span></div>
+        </div>
+      </div>
+
+      <!-- Tacos -->
+      <div class="menu-panel" id="tab-tacos" role="tabpanel" hidden>
+        <div class="menu-grid">
+          <div class="menu-item"><div class="menu-head"><h3>Pulled Pork Tacos</h3><div class="price">195 Kč</div></div><p>3ks, trhané vepřové, koriandr, limeta, salsa verde, cibulka</p></div>
+          <div class="menu-item"><div class="menu-head"><h3>Fish Tacos</h3><div class="price">215 Kč</div></div><p>3ks, křupavá treska, zelný salát, chipotle mayo, koriandr, limeta</p></div>
+          <div class="menu-item"><div class="menu-head"><h3>Nachos Grande</h3><div class="price">165 Kč</div></div><p>Nachos, sýrová omáčka, jalapeños, guacamole, salsa, smetana</p><span class="badge"><i class="fa-solid fa-users"></i> Pro sdílení</span></div>
+        </div>
+      </div>
+
+      <!-- Fresh -->
+      <div class="menu-panel" id="tab-fresh" role="tabpanel" hidden>
+        <div class="menu-grid">
+          <div class="menu-item"><div class="menu-head"><h3>Buddha Bowl</h3><div class="price">175 Kč</div></div><p>Quinoa, grilovaná zelenina, avokádo, edamame, tahini dresink</p><span class="badge"><i class="fa-solid fa-seedling"></i> Vegan</span></div>
+          <div class="menu-item"><div class="menu-head"><h3>Caesar Salad</h3><div class="price">155 Kč</div></div><p>Římský salát, krutony, parmazán, caesar dresink, ančovičky</p></div>
+          <div class="menu-item"><div class="menu-head"><h3>Poke Bowl</h3><div class="price">265 Kč</div></div><p>Losos, sushi rýže, avokádo, edamame, wakame, sezam, ponzu</p></div>
+        </div>
+      </div>
+
+      <!-- Drinks -->
+      <div class="menu-panel" id="tab-drinks" role="tabpanel" hidden>
+        <div class="menu-grid">
+          <div class="menu-item"><div class="menu-head"><h3>Green Power</h3><div class="price">89 Kč</div></div><p>Špenát, jablko, mango, zázvor, citron</p></div>
+          <div class="menu-item"><div class="menu-head"><h3>Domácí limonáda</h3><div class="price">65 Kč</div></div><p>Různé příchutě podle sezóny</p></div>
+          <div class="menu-item"><div class="menu-head"><h3>Ice Tea</h3><div class="price">55 Kč</div></div><p>Domácí ledový čaj – zelený/černý</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GALLERY -->
+  <section id="gallery">
+    <div class="container">
+      <div class="section-head"><h2>Atmosféra & Jídlo</h2><p>Nahlédněte do našeho bistra</p></div>
+      <div class="gallery-grid">
+        <div class="gallery-item fade" style="background-image:url('https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1000&q=60');" role="img" aria-label="Interiér bistra"></div>
+        <div class="gallery-item fade" style="background-image:url('https://images.unsplash.com/photo-1550547660-d9450f859349?w=1000&q=60');" role="img" aria-label="Servírovaný burger"></div>
+        <div class="gallery-item fade" style="background-image:url('https://images.unsplash.com/photo-1553621042-f6e147245754?w=1000&q=60');" role="img" aria-label="Kuchyně a příprava"></div>
+        <div class="gallery-item fade" style="background-image:url('https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1000&q=60');" role="img" aria-label="Bar a pivo"></div>
+      </div>
+      <p style="text-align:center;margin-top:18px;"><a class="btn primary" href="https://www.facebook.com/profile.php?id=100089261078205" target="_blank" rel="noopener"> <i class="fa-brands fa-facebook-f"></i> Sledujte nás na Facebooku</a></p>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="container">
+      <div class="section-head"><h2>Kontakt & Rezervace</h2><p>Najdete nás v centru Litoměřic</p></div>
+      <div class="info-row fade">
+        <div class="info"><i class="fa-solid fa-location-dot"></i><div><strong>Adresa</strong><div>České armády 411/9, 412 01 Litoměřice</div></div></div>
+        <div class="info"><i class="fa-solid fa-phone"></i><div><strong>Telefon</strong><div><a href="tel:+420702121822">702 121 822</a></div></div></div>
+        <div class="info"><i class="fa-solid fa-envelope"></i><div><strong>Email</strong><div>info@yassanbistro.cz</div></div></div>
+      </div>
+      <div class="map-box fade">
+        <iframe title="Mapa – YASSAN Bistro" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen style="border:0; width:100%; height:100%" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2548.5896991632!2d14.129!3d50.534!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2sČeské+armády+411%2F9%2C+412+01+Litoměřice!5e0!3m2!1scs!2scz!4v0"></iframe>
+        <aside class="hours" aria-label="Otevírací doba">
+          <h3><i class="fa-solid fa-clock"></i> Otevírací doba</h3>
+          <div class="row"><span>Po–Út</span><span style="color:#888">Zavřeno</span></div>
+          <div class="row"><span>St–Čt</span><span style="color:var(--primary-2)">15:00–22:00</span></div>
+          <div class="row"><span>Pá</span><span style="color:var(--primary-2)">15:00–23:00</span></div>
+          <div class="row"><span>So</span><span style="color:var(--primary-2)">12:00–23:00</span></div>
+          <div class="row"><span>Ne</span><span style="color:#888">Zavřeno</span></div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container">
+      <div class="foot-flex">
+        <img src="https://imagedelivery.net/2OhTeUm5dT07PSQroFepFw/50a9fa3b-630d-4b4c-f68c-1bbcbc11a400/public" alt="Logo bistro (invert)" width="120" height="48" style="filter:brightness(0) invert(1);opacity:.9" />
+        <ul class="foot-links">
+          <li><a href="#about">O nás</a></li>
+          <li><a href="#menu">Menu</a></li>
+          <li><a href="#contact">Kontakt</a></li>
+          <li><a href="#gallery">Galerie</a></li>
+        </ul>
+        <div class="social">
+          <a href="https://www.facebook.com/profile.php?id=100089261078205" target="_blank" rel="noopener" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+          <a href="https://instagram.com/yassanbistro" target="_blank" rel="noopener" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+        </div>
+      </div>
+      <div style="opacity:.8">© 2024 Bistro. Fresh každý den.</div>
+    </div>
+  </footer>
+
+  <script>
+    // nav style on scroll
+    const nav = document.getElementById('nav');
+    const onScroll = () => nav.classList.toggle('scrolled', window.scrollY > 24);
+    window.addEventListener('scroll', onScroll); onScroll();
+
+    // mobile menu
+    const burger = document.getElementById('burger');
+    const mobile = document.getElementById('mobileMenu');
+    const toggleMenu = () => {
+      const open = burger.classList.toggle('active');
+      burger.setAttribute('aria-expanded', String(open));
+      mobile.classList.toggle('active');
+    };
+    burger.addEventListener('click', toggleMenu);
+    mobile.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+      burger.classList.remove('active'); burger.setAttribute('aria-expanded', 'false'); mobile.classList.remove('active');
+    }));
+
+    // tabs (menu)
+    const tabs = document.querySelectorAll('.tab');
+    const panels = document.querySelectorAll('.menu-panel');
+    tabs.forEach(t => t.addEventListener('click', () => {
+      tabs.forEach(b => b.classList.remove('active'));
+      t.classList.add('active');
+      panels.forEach(p => p.hidden = true);
+      document.getElementById('tab-' + t.dataset.tab).hidden = false;
+    }));
+
+    // fade in on intersect
+    const io = new IntersectionObserver((entries)=>{
+      entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('show'); });
+    }, { threshold: .1, rootMargin: '0px 0px -80px 0px' });
+    document.querySelectorAll('.fade').forEach(el => io.observe(el));
+
+    // change hero subtitle by time
+    function updateSub(){
+      const h = new Date().getHours();
+      const el = document.getElementById('heroSub');
+      el.textContent = (h>=5&&h<11) ? 'Začněte den fresh snídaní • Káva • Fresh džusy' :
+                       (h>=11&&h<15) ? 'Polední menu • Fresh burgery • Rychlý oběd' :
+                       (h>=15&&h<18) ? 'Odpolední pauza • Káva • Domácí limonády' :
+                                       'Fresh burgery • Domácí limonády • Craft pivo';
+    }
+    updateSub(); setInterval(updateSub, 60_000);
+  </script>
+</body>
+</html>
